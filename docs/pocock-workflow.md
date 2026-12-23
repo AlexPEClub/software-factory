@@ -68,16 +68,21 @@ factory-rollout
 
 `factory-rollout` holt deinen Fork, baut das Job-Image mit Matts Skills neu und startet die Factory neu. Das dauert ein paar Minuten.
 
-Dann den Workflow umschalten. `/implement-spec` braucht etwas länger, deshalb gleich ein höheres Zeitlimit:
+Einmalig den Befehl zum Umschalten einrichten (bei neuen Servern macht das `setup.sh`):
 
 ```bash
-C=/etc/software-factory/config.json
-cp $C $C.vorher
-jq '.workflow = "pocock" | .jobTimeoutMinutes = 120' $C > /tmp/c && mv /tmp/c $C && chmod 600 $C
-systemctl restart software-factory
+ln -sf /opt/software-factory/scripts/factory-workflow.sh /usr/local/bin/factory-workflow
 ```
 
-Der Workflow gilt für alle angebundenen Repos.
+Dann den Workflow umschalten:
+
+```bash
+factory-workflow pocock
+```
+
+Der Befehl prüft vorher, ob `gh` neu genug ist (ab 2.94, für Sub-Issues) und ob das Job-Image Matts Skills enthält. Er hebt das Zeitlimit auf mindestens 120 Minuten an, weil `/implement-spec` länger braucht. Arbeiten gerade Agent-Läufe, wartet er, bis du es mit `--force` erzwingst. Die vorherige Konfiguration sichert er nach `/etc/software-factory/config.json.vorher` und startet die Factory neu.
+
+Ohne Angabe zeigt `factory-workflow` den aktiven Workflow. Der Workflow gilt für alle angebundenen Repos.
 
 ## 4. Projekt einrichten (einmal pro Projekt)
 
@@ -116,11 +121,10 @@ Bugs gehen auch ohne Spec: Issue mit Label `factory`, beschreiben, was falsch is
 ## Zurück zum bisherigen Workflow
 
 ```bash
-jq '.workflow = "starter-kit"' /etc/software-factory/config.json > /tmp/c && mv /tmp/c /etc/software-factory/config.json && chmod 600 /etc/software-factory/config.json
-systemctl restart software-factory
+factory-workflow starter-kit
 ```
 
-Der Code des Umbaus bleibt drin, nur der Workflow wechselt.
+Der Code des Umbaus bleibt drin, nur der Workflow wechselt. Das Zeitlimit bleibt dabei, wie es ist. Zurück auf 90 Minuten: `factory-workflow starter-kit --timeout 90`.
 
 ## Gut zu wissen
 

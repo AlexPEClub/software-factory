@@ -71,6 +71,7 @@ EOT
 chmod +x /usr/local/bin/factory-improve
 printf '#!/bin/sh\n# Neue Version der Factory übernehmen (z. B. nach dem Merge eines Verbesserungs-PRs)\nset -e\ncd %s && git pull --ff-only && docker build -q -t software-factory-job:latest -f image/Dockerfile . >/dev/null && systemctl restart software-factory && echo "Factory aktualisiert: $(git log -1 --format=%%s)"\n' "$FACTORY_DIR" > /usr/local/bin/factory-rollout
 chmod +x /usr/local/bin/factory-rollout
+ln -sf "$FACTORY_DIR/scripts/factory-workflow.sh" /usr/local/bin/factory-workflow
 
 say "Runner als Dienst einrichten"
 sed "s#/opt/software-factory#$FACTORY_DIR#g" deploy/software-factory.service > /etc/systemd/system/software-factory.service
